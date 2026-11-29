@@ -20,6 +20,7 @@ using Microsoft.Extensions.Logging;
 using LamaBot.Modules.Ping;
 using LamaBot.Modules.UserCommands;
 using LamaBot.Modules.Audit;
+using LamaBot.Modules.Cat;
 
 namespace LamaBot
 {
@@ -85,11 +86,13 @@ namespace LamaBot
                         .AddCronMessages()
                         .AddCopyCat()
                         .AddPing()
+                        .AddCat()
                         .AddUserCommands()
                         .AddServerSettings()
                         .AddInteractiveComponents()
                         .AddMemoryCache()
                         .AddAudit()
+                        .AddHttpClient()
                         .AddSingleton<HttpClient>()
                         .AddSingleton(discordConfig)
                         .AddSingleton<DiscordSocketClient>()
