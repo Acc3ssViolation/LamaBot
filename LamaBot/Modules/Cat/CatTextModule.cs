@@ -21,7 +21,7 @@ namespace LamaBot.Modules.Cat
         [Summary("Gets a cat.")]
         public async Task GetQuoteAsync()
         {
-            var catUrl = await _catApi.GetCatPictureAsync(CancellationToken.None);
+            var catUrl = await _catApi.GetCatPictureAsync(null, CancellationToken.None);
 
             await ReplyAsync(embed: new CatEmbedBuilder().WithCat(catUrl).Build());
         }

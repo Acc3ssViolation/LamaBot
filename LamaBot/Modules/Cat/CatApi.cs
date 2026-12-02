@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Discord;
+using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -31,13 +33,23 @@ namespace LamaBot.Modules.Cat
             _httpClient = httpClientFactory.CreateClient();
         }
 
-        public async Task<string> GetCatPictureAsync(CancellationToken cancellationToken)
+        public async Task<string> GetCatPictureAsync(string? tags, CancellationToken cancellationToken)
         {
-            var uri = new Uri(BaseUri, "cat?json=true");
+            var path = tags != null ? "cat/" + tags + "?json=true" : "cat?json=true";
+            var uri = new Uri(BaseUri, path);
             var response = await _httpClient.GetFromJsonAsync<CatRecord>(uri, cancellationToken).ConfigureAwait(false);
             if (response == null)
                 throw new HttpRequestException("Unable to get CAT image");
             return response.Url;
+        }
+
+        public async Task<List<string>> GetTagsAsync(CancellationToken cancellationToken)
+        {
+            var uri = new Uri(BaseUri, "api/tags");
+            var response = await _httpClient.GetFromJsonAsync<List<string>>(uri, cancellationToken).ConfigureAwait(false);
+            if (response == null)
+                throw new HttpRequestException("Unable to get cat tags");
+            return response;
         }
     }
 }
