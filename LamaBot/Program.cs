@@ -71,8 +71,9 @@ namespace LamaBot
                 .ConfigureAppConfiguration((hostContext, configuration) =>
                 {
                     configuration
-                        .AddIniFile("config.ini")
-                        .AddIniFile($"config.{hostContext.HostingEnvironment.EnvironmentName}.ini", true);
+                        .AddIniFile("config.ini", true)
+                        .AddIniFile($"config.{hostContext.HostingEnvironment.EnvironmentName}.ini", true)
+                        .AddEnvironmentVariables();
                 })
                 .ConfigureServices((hostContext, services) => {
                     var discordConfig = new DiscordSocketConfig

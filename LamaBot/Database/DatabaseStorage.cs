@@ -21,6 +21,8 @@ namespace LamaBot.Database
             };
             _connectionString = builder.ToString();
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+
+            _logger.LogInformation("Database path: {Path}", storagePath);
         }
 
         public async Task InitializeAsync()

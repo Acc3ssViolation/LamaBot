@@ -1,0 +1,13 @@
+services:
+  lama:
+    build: .
+    ports:
+      - "9000:9000"
+    environment:
+      - DATABASE__PATH=/data/lama.db
+      - DISCORD__TOKEN=${DISCORD_TOKEN}
+    volumes:
+      - lama-data:/data
+
+volumes:
+  lama-data:

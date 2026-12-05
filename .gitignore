@@ -366,3 +366,5 @@ FodyWeavers.xsd
 /LamaBot/llama.db-shm
 /LamaBot/llama.db-shm
 /LamaBot/llama.db-wal
+dist/app
+.env
