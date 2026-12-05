@@ -4,10 +4,8 @@ using LamaBot.Modules.Audit;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Diagnostics;
-using System.IO;
 using System.Net.Http;
 using System.Reflection;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace LamaBot.Modules.Bot
@@ -51,55 +49,6 @@ namespace LamaBot.Modules.Bot
             await Task.Delay(1000);
             _logger.LogWarning("Rebooting for command!");
             Environment.Exit(0);
-        }
-
-        [RequireOwner]
-        [SlashCommand("update", "Apply update")]
-        public async Task UpdateAsync(IAttachment attachment)
-        {
-            await DeferAsync(ephemeral: true);
-
-            _logger.LogWarning("Got bot update command");
-
-            var sb = new StringBuilder();
-            await ModifyOriginalResponseAsync(msg =>
-            {
-                sb.AppendLine("Downloading update...");
-                msg.Content = sb.ToString();
-            });
-            try
-            {
-                await _audit.LogAsync(Context.Interaction.GuildId ?? 0, Context.Interaction.User.Id, nameof(Bot), "Installing update");
-
-                var tempFilePath = Path.GetTempFileName();
-                using (var httpResponse = await _httpClient.GetAsync(attachment.Url).ConfigureAwait(false))
-                {
-                    using (var fileStream = File.Create("update.zip"))
-                    {
-                        await httpResponse.Content.CopyToAsync(fileStream).ConfigureAwait(false);
-                    }
-                }
-
-                await ModifyOriginalResponseAsync(msg =>
-                {
-                    sb.AppendLine("Update downloaded!");
-                    sb.AppendLine("Rebooting bot...");
-                    msg.Content = sb.ToString();
-                });
-
-                await Task.Delay(1000);
-                _logger.LogWarning("Rebooting for update!");
-                Environment.Exit(0);
-            }
-            catch (Exception ex)
-            {
-                await ModifyOriginalResponseAsync(msg =>
-                {
-                    sb.Append("Exception: ");
-                    sb.AppendLine(ex.Message);
-                    msg.Content = sb.ToString();
-                });
-            }
         }
 
         [RequireOwner]
