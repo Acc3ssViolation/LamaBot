@@ -53,7 +53,7 @@ namespace LamaBot.Modules.UserCommands
             dbContext.UserCommands.Add(dbCommand);
             await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-            _logger.LogInformation("Added user command {Command}", command);
+            _logger.LogInformation("Added user command {GuildId}:{Id}", command.GuildId, command.Id);
 
             RunCommandsUpdated(dbCommand.GuildId);
 
@@ -94,7 +94,7 @@ namespace LamaBot.Modules.UserCommands
             dbCommand.Json = Map(command).Json;
             await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-            _logger.LogInformation("Updated user command {Command}", command);
+            _logger.LogInformation("Updated user command {GuildId}:{Id}", command.GuildId, command.Id);
 
             RunCommandsUpdated(dbCommand.GuildId);
 
