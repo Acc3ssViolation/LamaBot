@@ -56,7 +56,7 @@ namespace LamaBot
 
             builder.WebHost.UseKestrel(k =>
             {
-                k.ListenLocalhost(9000, o =>
+                k.ListenAnyIP(9000, o =>
                 {
                     o.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1 | Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
                 });
