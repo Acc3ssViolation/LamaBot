@@ -34,7 +34,7 @@ namespace LamaBot.Servers
         public async Task SetOrDeleteSettingAsync(ulong guildId, string setting, string? value, CancellationToken cancellationToken = default)
         {
             using var dbContext = _dbContextFactory();
-            var dbSetting = await dbContext.ServerSettings.SingleOrDefaultAsync(s => s.GuildId == guildId && s.Code == setting).ConfigureAwait(false);
+            var dbSetting = await dbContext.ServerSettings.SingleOrDefaultAsync(s => s.GuildId == guildId && s.Code == setting, cancellationToken).ConfigureAwait(false);
             if (value == null)
             {
                 if (dbSetting != null)
@@ -47,7 +47,7 @@ namespace LamaBot.Servers
 
             if (dbSetting == null)
             {
-                dbSetting = new DbServerSetting { GuildId = guildId, Code = setting };
+                dbSetting = new DbServerSetting { GuildId = guildId, Code = setting, Value = "" };
                 dbContext.ServerSettings.Add(dbSetting);
             }
             dbSetting.Value = value;
@@ -55,6 +55,6 @@ namespace LamaBot.Servers
         }
 
         private static ServerSetting ToModel(DbServerSetting setting)
-            => new ServerSetting(setting.GuildId, setting.Code, setting.Value);
+            => new(setting.GuildId, setting.Code, setting.Value);
     }
 }

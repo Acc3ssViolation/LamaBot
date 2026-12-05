@@ -164,6 +164,9 @@ namespace LamaBot.Modules.Quotes
             {
                 GuildId = quote.GuildId,
                 Id = quoteNumber + 1,
+                ChannelName = "",
+                Content = "",
+                UserName = "",
             };
             FromModel(dbQuote, quote);
             dbContext.Quotes.Add(dbQuote);
@@ -182,6 +185,9 @@ namespace LamaBot.Modules.Quotes
                 {
                     GuildId = quote.GuildId,
                     Id = quote.Id,
+                    ChannelName = "",
+                    Content = "",
+                    UserName = "",
                 };
                 dbContext.Quotes.Add(dbQuote);
             }
@@ -217,8 +223,8 @@ namespace LamaBot.Modules.Quotes
 
         private static void FromModel(DbQuote dbQuote, Quote model)
         {
-            if (dbQuote.Id != model.Id && dbQuote.GuildId != model.GuildId)
-                throw new ArgumentException();
+            if (dbQuote.Id != model.Id || dbQuote.GuildId != model.GuildId)
+                throw new ArgumentException("Id mismatch", nameof(model));
 
             dbQuote.UserId = model.UserId;
             dbQuote.UserName = model.UserName;

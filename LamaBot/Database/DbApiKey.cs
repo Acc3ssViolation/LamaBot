@@ -6,8 +6,8 @@ namespace LamaBot.Database
     public class DbApiKey
     {
         public ulong GuildId { get; set; }
-        public string Key { get; set; }
-        public string Content { get; set; }
+        public required string Key { get; set; }
+        public required string Content { get; set; }
         public DateTime CreatedUtc { get; set; }
         public DateTime? ExpiresUtc { get; set; }
 

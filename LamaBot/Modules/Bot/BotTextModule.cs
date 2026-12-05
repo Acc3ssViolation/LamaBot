@@ -66,7 +66,7 @@ namespace LamaBot.Modules.Bot
             {
                 if (setting.Code == "enabled")
                 {
-                    sb.Append("`");
+                    sb.Append('`');
                     sb.Append(setting.GuildId);
                     sb.Append('`');
                     var guild = Context.Client.Guilds.FirstOrDefault(g => g.Id == setting.GuildId);

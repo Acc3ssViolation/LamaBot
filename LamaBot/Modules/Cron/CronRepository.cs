@@ -45,6 +45,8 @@ namespace LamaBot.Modules.Cron
             {
                 GuildId = message.GuildId,
                 Id = normalId,
+                Content = "",
+                Schedule = "",
             };
             FromModel(dbMessage, message);
             dbContext.CronMessages.Add(dbMessage);
@@ -96,8 +98,8 @@ namespace LamaBot.Modules.Cron
 
         private static void FromModel(DbCronMessage dbMessage, CronMessage model)
         {
-            if (dbMessage.Id != model.Id && dbMessage.GuildId != model.GuildId)
-                throw new ArgumentException();
+            if (dbMessage.Id != model.Id || dbMessage.GuildId != model.GuildId)
+                throw new ArgumentException("Id mismatch", nameof(model));
 
             dbMessage.Content = model.Message;
             dbMessage.ChannelId = model.ChannelId;

@@ -11,7 +11,7 @@ namespace LamaBot.Database
         public ulong UserId { get; set; }
         public DateTime TimestampUtc { get; set; }
 
-        public DbQuote Quote { get; set; }
+        public DbQuote? Quote { get; set; }
 
         public static void OnModelCreating(ModelBuilder modelBuilder)
         {

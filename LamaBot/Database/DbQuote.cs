@@ -9,14 +9,14 @@ namespace LamaBot.Database
         public ulong GuildId { get; set; }
         public int Id { get; set; }
         public ulong UserId { get; set; }
-        public string UserName { get; set; }
+        public required string UserName { get; set; }
         public ulong ChannelId { get; set; }
-        public string ChannelName { get; set; }
-        public string Content { get; set; }
+        public required string ChannelName { get; set; }
+        public required string Content { get; set; }
         public ulong MessageId { get; set; }
         public DateTime TimestampUtc { get; set; }
 
-        public List<DbQuoteRequest> Requests { get; set; }
+        public ICollection<DbQuoteRequest> Requests { get; set; } = new List<DbQuoteRequest>();
 
         public static void OnModelCreating(ModelBuilder modelBuilder)
         {
