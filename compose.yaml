@@ -3,6 +3,7 @@ services:
     image: ghcr.io/acc3ssviolation/lamabot:master
     container_name: lamabot
     pull_policy: always
+    restart: unless-stopped
     ports:
       - "9000:9000"
     environment:
