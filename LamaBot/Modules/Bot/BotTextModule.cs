@@ -1,7 +1,5 @@
 ﻿using Discord.Commands;
-using LamaBot.Database;
 using LamaBot.Servers;
-using Microsoft.Extensions.Logging;
 using System;
 using System.Linq;
 using System.Net;
@@ -13,15 +11,11 @@ namespace LamaBot.Modules.Bot
     [Group("bot")]
     public class BotTextModule : ModuleBase<SocketCommandContext>
     {
-        private readonly Func<ApplicationDbContext> _dbContextFactory;
         private readonly IServerSettings _serverSettings;
-        private readonly ILogger<BotTextModule> _logger;
 
-        public BotTextModule(Func<ApplicationDbContext> dbContextFactory, IServerSettings serverSettings, ILogger<BotTextModule> logger)
+        public BotTextModule(IServerSettings serverSettings)
         {
-            _dbContextFactory = dbContextFactory ?? throw new ArgumentNullException(nameof(dbContextFactory));
             _serverSettings = serverSettings ?? throw new ArgumentNullException(nameof(serverSettings));
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
         [RequireOwner]
