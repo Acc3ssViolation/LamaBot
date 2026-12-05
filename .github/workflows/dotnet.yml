@@ -22,8 +22,6 @@ jobs:
       run: dotnet test --verbosity normal
     - name: Build ARM32
       run: dotnet publish ./LamaBot/LamaBot.csproj --no-restore --runtime linux-arm --self-contained --framework net8.0 --output ./dist/app/arm32/
-    - name: Build X64
-      run: dotnet publish ./LamaBot/LamaBot.csproj --no-restore --runtime linux-x64 --self-contained --framework net8.0 --output ./dist/app/x64/
     - name: Upload a Build Artifact
       uses: actions/upload-artifact@v7
       with:
