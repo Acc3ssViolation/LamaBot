@@ -223,9 +223,6 @@ namespace LamaBot.Modules.Quotes
 
         private static void FromModel(DbQuote dbQuote, Quote model)
         {
-            if (dbQuote.Id != model.Id || dbQuote.GuildId != model.GuildId)
-                throw new ArgumentException("Id mismatch", nameof(model));
-
             dbQuote.UserId = model.UserId;
             dbQuote.UserName = model.UserName;
             dbQuote.Content = model.Content;

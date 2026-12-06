@@ -98,9 +98,6 @@ namespace LamaBot.Modules.Cron
 
         private static void FromModel(DbCronMessage dbMessage, CronMessage model)
         {
-            if (dbMessage.Id != model.Id || dbMessage.GuildId != model.GuildId)
-                throw new ArgumentException("Id mismatch", nameof(model));
-
             dbMessage.Content = model.Message;
             dbMessage.ChannelId = model.ChannelId;
             dbMessage.Schedule = model.Schedule.ToString();
