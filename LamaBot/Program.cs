@@ -21,6 +21,9 @@ using LamaBot.Modules.Ping;
 using LamaBot.Modules.UserCommands;
 using LamaBot.Modules.Audit;
 using LamaBot.Modules.Cat;
+using System.Runtime.CompilerServices;
+
+[assembly:InternalsVisibleTo("LamaBot.Tests")]
 
 namespace LamaBot
 {
