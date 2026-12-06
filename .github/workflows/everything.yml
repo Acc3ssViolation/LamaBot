@@ -1,4 +1,4 @@
-name: Publish Docker containers
+name: Test and build containers
 
 on:
   push:
@@ -9,7 +9,42 @@ env:
   IMAGE_NAME: ${{ github.repository }}
 
 jobs:
+  test:
+    name: Test .NET application
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      checks: write
+
+    steps:
+    - uses: actions/checkout@v7
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 11.0.x
+    - name: Restore dependencies
+      run: dotnet restore
+    - name: Run Tests
+      run: dotnet test --verbosity normal --report-trx
+    - name: Upload Test Results
+      uses: actions/upload-artifact@v7
+      with:
+        name: test-results
+        path: ${{ github.workspace }}/**/TestResults/**/*
+        retention-days: 5
+    - name: Publish Test Results
+      uses: EnricoMi/publish-unit-test-result-action@v2
+      if: always()
+      with:
+        files: "${{ github.workspace }}/**/*.trx"
+      
   build-and-push-image:
+    name: Build and push Docker image
+
+    needs: test
+
     runs-on: ubuntu-latest
 
     permissions:
