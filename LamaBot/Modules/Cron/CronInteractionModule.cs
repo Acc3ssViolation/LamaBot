@@ -38,17 +38,17 @@ namespace LamaBot.Modules.Cron
             var guildId = Context.Interaction.GuildId;
             if (!guildId.HasValue)
             {
-                await RespondAsync("This command only be run in a server");
+                await RespondAsync("This command only be run in a server", ephemeral: true);
                 return;
             }
 
             if (!CronExpression.TryParse(schedule, CronFormat.Standard, out var scheduleExpression))
             {
-                await RespondAsync("Invalid cron schedule");
+                await RespondAsync("Invalid cron schedule", ephemeral: true);
                 return;
             }
 
-            await DeferAsync();
+            await DeferAsync(ephemeral: true);
 
             try
             {
@@ -73,11 +73,11 @@ namespace LamaBot.Modules.Cron
             var guildId = Context.Interaction.GuildId;
             if (!guildId.HasValue)
             {
-                await RespondAsync("This command only be run in a server");
+                await RespondAsync("This command only be run in a server", ephemeral: true);
                 return;
             }
 
-            await DeferAsync();
+            await DeferAsync(ephemeral: true);
 
             try
             {
@@ -109,11 +109,11 @@ namespace LamaBot.Modules.Cron
             var guildId = Context.Interaction.GuildId;
             if (!guildId.HasValue)
             {
-                await RespondAsync("This command only be run in a server");
+                await RespondAsync("This command only be run in a server", ephemeral: true);
                 return;
             }
 
-            await DeferAsync();
+            await DeferAsync(ephemeral: true);
 
             try
             {
@@ -138,7 +138,7 @@ namespace LamaBot.Modules.Cron
         public async Task SetTimezoneAsync([Summary("id", "The id of the timezone to use")] string timezoneId)
         {
             timezoneId = timezoneId.Trim();
-            await DeferAsync();
+            await DeferAsync(ephemeral: true);
 
             await _settings.SetSettingAsync(CronSettings.GlobalGuildId, CronSettings.CronTimezone, timezoneId);
 

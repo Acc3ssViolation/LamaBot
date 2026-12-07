@@ -39,7 +39,7 @@ namespace LamaBot.Modules.Quotes
             var guildId = Context.Interaction.GuildId;
             if (!guildId.HasValue)
             {
-                await RespondAsync("This command only be run in a server");
+                await RespondAsync("This command only be run in a server", ephemeral: true);
                 return;
             }
 
@@ -78,7 +78,7 @@ namespace LamaBot.Modules.Quotes
             var guildId = Context.Interaction.GuildId;
             if (!guildId.HasValue)
             {
-                await RespondAsync("This command only be run in a server");
+                await RespondAsync("This command only be run in a server", ephemeral: true);
                 return;
             }
 
@@ -115,7 +115,7 @@ namespace LamaBot.Modules.Quotes
             var guildId = Context.Interaction.GuildId;
             if (!guildId.HasValue)
             {
-                await RespondAsync("This command only be run in a server");
+                await RespondAsync("This command only be run in a server", ephemeral: true);
                 return;
             }
 
@@ -171,7 +171,7 @@ namespace LamaBot.Modules.Quotes
             var guildId = Context.Interaction.GuildId;
             if (!guildId.HasValue)
             {
-                await RespondAsync("This command only be run in a server");
+                await RespondAsync("This command only be run in a server", ephemeral: true);
                 return;
             }
 
@@ -218,11 +218,11 @@ namespace LamaBot.Modules.Quotes
                 var emoji = await _serverSettings.GetSettingAsync(Context.Guild.Id, QuoteSettings.QuoteEmoji);
                 if (emoji == null)
                 {
-                    await RespondAsync("Reaction based quoting is disabled on this server");
+                    await RespondAsync("Reaction based quoting is disabled on this server", ephemeral: true);
                     return;
                 }
 
-                await RespondAsync($"Reacting with {emoji} will trigger a quote");
+                await RespondAsync($"Reacting with {emoji} will trigger a quote", ephemeral: true);
             }
 
             [SlashCommand("set", "Set the emoji")]
@@ -230,7 +230,7 @@ namespace LamaBot.Modules.Quotes
                 [Summary("emoji", "The emoji to trigger a quote with")] string emoji
                 )
             {
-                await DeferAsync();
+                await DeferAsync(ephemeral: true);
                 await _serverSettings.SetSettingAsync(Context.Guild.Id, QuoteSettings.QuoteEmoji, emoji);
                 await ModifyOriginalResponseAsync(msg =>
                 {
@@ -241,7 +241,7 @@ namespace LamaBot.Modules.Quotes
             [SlashCommand("clear", "Disable quoting via emoji")]
             public async Task ClearEmojiAsync()
             {
-                await DeferAsync();
+                await DeferAsync(ephemeral: true);
                 await _serverSettings.ClearAsync(Context.Guild.Id, QuoteSettings.QuoteEmoji);
                 await ModifyOriginalResponseAsync(msg =>
                 {
@@ -267,11 +267,11 @@ namespace LamaBot.Modules.Quotes
                 var channelId = await _serverSettings.GetSettingAsync(Context.Guild.Id, QuoteSettings.QuoteOfTheDayChannel);
                 if (channelId == null)
                 {
-                    await RespondAsync("The QOTD is disabled in this server");
+                    await RespondAsync("The QOTD is disabled in this server", ephemeral: true);
                     return;
                 }
 
-                await RespondAsync($"The QOTD is sent in <#{channelId}>");
+                await RespondAsync($"The QOTD is sent in <#{channelId}>", ephemeral: true);
             }
 
             [SlashCommand("set", "Set the QOTD channel")]
@@ -279,7 +279,7 @@ namespace LamaBot.Modules.Quotes
                 [Summary("channel", "The channel in which to send the QOTD")] SocketTextChannel channel
                 )
             {
-                await DeferAsync();
+                await DeferAsync(ephemeral: true);
                 await _serverSettings.SetSettingAsync(Context.Guild.Id, QuoteSettings.QuoteOfTheDayChannel, channel.Id.ToString());
                 await ModifyOriginalResponseAsync(msg =>
                 {
@@ -290,7 +290,7 @@ namespace LamaBot.Modules.Quotes
             [SlashCommand("clear", "Disable the QOTD")]
             public async Task ClearChannelAsync()
             {
-                await DeferAsync();
+                await DeferAsync(ephemeral: true);
                 await _serverSettings.ClearAsync(Context.Guild.Id, QuoteSettings.QuoteOfTheDayChannel);
                 await ModifyOriginalResponseAsync(msg =>
                 {
@@ -305,7 +305,7 @@ namespace LamaBot.Modules.Quotes
         {
             if (message.Channel is not IGuildChannel guildChannel)
             {
-                await RespondAsync("Quotes can only be added via servers");
+                await RespondAsync("Quotes can only be added via servers", ephemeral: true);
                 return;
             }
 
@@ -333,7 +333,7 @@ namespace LamaBot.Modules.Quotes
         {
             if (message.Channel is not IGuildChannel guildChannel)
             {
-                await RespondAsync("Quotes can only be added via servers");
+                await RespondAsync("Quotes can only be added via servers", ephemeral: true);
                 return;
             }
 
@@ -366,7 +366,7 @@ namespace LamaBot.Modules.Quotes
             var guildId = Context.Interaction.GuildId;
             if (!guildId.HasValue)
             {
-                await RespondAsync("This command only be run in a server");
+                await RespondAsync("This command only be run in a server", ephemeral: true);
                 return;
             }
 
@@ -399,7 +399,7 @@ namespace LamaBot.Modules.Quotes
             var guildId = Context.Interaction.GuildId;
             if (!guildId.HasValue)
             {
-                await RespondAsync("This command only be run in a server");
+                await RespondAsync("This command only be run in a server", ephemeral: true);
                 return;
             }
 
@@ -448,7 +448,7 @@ namespace LamaBot.Modules.Quotes
             var guildId = Context.Interaction.GuildId;
             if (!guildId.HasValue)
             {
-                await RespondAsync("This command only be run in a server");
+                await RespondAsync("This command only be run in a server", ephemeral: true);
                 return;
             }
 
@@ -492,7 +492,7 @@ namespace LamaBot.Modules.Quotes
             var guildId = Context.Interaction.GuildId;
             if (!guildId.HasValue)
             {
-                await RespondAsync("This command only be run in a server");
+                await RespondAsync("This command only be run in a server", ephemeral: true);
                 return;
             }
 
