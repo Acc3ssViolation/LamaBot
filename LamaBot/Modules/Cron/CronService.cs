@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Hosting;
+﻿using LamaBot.Servers;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -8,8 +9,9 @@ using System.Threading.Tasks;
 
 namespace LamaBot.Modules.Cron
 {
-    internal class CronService : BackgroundService
+    internal class CronService : BackgroundService, ICronService
     {
+        private readonly IServerSettings _settings;
         private readonly IReadOnlyList<ICronActionProvider> _actionProviders;
         private readonly IDiscordFacade _discordFacade;
         private readonly ILogger<CronService> _logger;
@@ -17,11 +19,17 @@ namespace LamaBot.Modules.Cron
         private CancellationTokenSource? _cts;
         private readonly object _lock = new object();
 
-        public CronService(IEnumerable<ICronActionProvider> actionProviders, IDiscordFacade discordFacade, ILogger<CronService> logger)
+        public CronService(IServerSettings settings, IEnumerable<ICronActionProvider> actionProviders, IDiscordFacade discordFacade, ILogger<CronService> logger)
         {
+            _settings = settings;
             _actionProviders = actionProviders.ToList();
             _discordFacade = discordFacade ?? throw new ArgumentNullException(nameof(discordFacade));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        }
+
+        public void Refresh()
+        {
+            OnActionsUpdated();
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -75,10 +83,16 @@ namespace LamaBot.Modules.Cron
             {
                 try
                 {
-                    // TODO: We should actually make sure this is run in the guild's timezone, but whatever
                     var now = DateTimeOffset.Now;
-                    if (!TimeZoneInfo.TryFindSystemTimeZoneById("Europe/Amsterdam", out var timezone))
-                        timezone = TimeZoneInfo.Local;
+
+                    var timezoneId = await _settings.GetSettingAsync(CronSettings.GlobalGuildId, CronSettings.CronTimezone, cancellationToken);
+                    timezoneId ??= TimeZoneInfo.Utc.Id;
+
+                    if (!TimeZoneInfo.TryFindSystemTimeZoneById(timezoneId, out var timezone))
+                    {
+                        _logger.LogWarning("Unable to find configured timezone '{Id}', scheduling all actions in UTC", timezoneId);
+                        timezone = TimeZoneInfo.Utc;
+                    }
 
                     var scheduleGroups = actions.GroupBy(m => m.Schedule.GetNextOccurrence(now, timezone)).Where(g => g.Key.HasValue).OrderBy(g => g.Key).ToList();
                     var firstGroup = scheduleGroups.FirstOrDefault();

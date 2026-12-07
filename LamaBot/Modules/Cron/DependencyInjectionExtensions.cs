@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace LamaBot.Modules.Cron
 {
@@ -9,7 +10,10 @@ namespace LamaBot.Modules.Cron
             return serviceCollection
                 .AddSingleton<ICronRepository, CronRepository>()
                 .AddSingleton<ICronActionProvider, CronMessageActionProvider>()
-                .AddHostedService<CronService>();
+                .AddSingleton<CronService>()
+                .AddSingleton<IHostedService>(sp => sp.GetRequiredService<CronService>())
+                .AddSingleton<ICronService>(sp => sp.GetRequiredService<CronService>())
+                ;
         }
     }
 }

@@ -2,6 +2,7 @@
 using Discord;
 using Discord.Interactions;
 using Discord.WebSocket;
+using LamaBot.Servers;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Threading.Tasks;
@@ -12,13 +13,17 @@ namespace LamaBot.Modules.Cron
     [Group("cron", "A wizard is never late, nor is he early, he arrives precisely when he means to.")]
     public class CronInteractionModule : InteractionModuleBase
     {
+        private readonly ICronService _cronService;
+        private readonly IServerSettings _settings;
         private readonly ICronRepository _cronRepository;
         private readonly ILogger<CronInteractionModule> _logger;
 
-        public CronInteractionModule(ICronRepository cronRepository, ILogger<CronInteractionModule> logger)
+        public CronInteractionModule(ICronService cronService, IServerSettings settings, ICronRepository cronRepository, ILogger<CronInteractionModule> logger)
         {
-            _cronRepository = cronRepository ?? throw new ArgumentNullException(nameof(cronRepository));
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _cronService = cronService;
+            _settings = settings;
+            _cronRepository = cronRepository;
+            _logger = logger;
         }
 
         [RequireUserPermission(GuildPermission.ManageMessages)]
@@ -127,6 +132,22 @@ namespace LamaBot.Modules.Cron
                 await this.OnDeferredErrorAsync(ex).ConfigureAwait(false);
             }
         }
-    }
 
+        [RequireOwner()]
+        [SlashCommand("timezone", "Set the timezone in which to perform cron actions")]
+        public async Task SetTimezoneAsync([Summary("id", "The id of the timezone to use")] string timezoneId)
+        {
+            timezoneId = timezoneId.Trim();
+            await DeferAsync();
+
+            await _settings.SetSettingAsync(CronSettings.GlobalGuildId, CronSettings.CronTimezone, timezoneId);
+
+            _cronService.Refresh();
+
+            await ModifyOriginalResponseAsync((msg) =>
+            {
+                msg.Content = $"Cron timezone updated to `{timezoneId}`";
+            });
+        }
+    }
 }
