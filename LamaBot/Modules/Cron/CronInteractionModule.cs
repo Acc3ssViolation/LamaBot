@@ -3,8 +3,12 @@ using Discord;
 using Discord.Interactions;
 using Discord.WebSocket;
 using LamaBot.Servers;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace LamaBot.Modules.Cron
@@ -135,7 +139,7 @@ namespace LamaBot.Modules.Cron
 
         [RequireOwner()]
         [SlashCommand("timezone", "Set the timezone in which to perform cron actions")]
-        public async Task SetTimezoneAsync([Summary("id", "The id of the timezone to use")] string timezoneId)
+        public async Task SetTimezoneAsync([Summary("id", "The id of the timezone to use"), Autocomplete(typeof(TimezoneAutocompleteHandler))] string timezoneId)
         {
             timezoneId = timezoneId.Trim();
             await DeferAsync(ephemeral: true);
@@ -148,6 +152,21 @@ namespace LamaBot.Modules.Cron
             {
                 msg.Content = $"Cron timezone updated to `{timezoneId}`";
             });
+        }
+    }
+
+    public class TimezoneAutocompleteHandler : CachedAutocompleteHandler
+    {
+        protected override TimeSpan CacheLifetime => TimeSpan.FromDays(1);
+
+        public TimezoneAutocompleteHandler(IMemoryCache cache) : base(cache)
+        {
+        }
+
+        protected override Task<List<string>> GetOptionsAsync(CancellationToken cancellationToken)
+        {
+            var timezoneIds = TimeZoneInfo.GetSystemTimeZones().Select(t => t.Id).ToList();
+            return Task.FromResult(timezoneIds);
         }
     }
 }

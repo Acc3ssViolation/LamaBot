@@ -21,7 +21,7 @@ namespace LamaBot.Modules.Cat
         }
 
         [SlashCommand("cat", "Get a random cat")]
-        public async Task GetCatAsync([Summary("tag"), Autocomplete(typeof(CatTagHandler))] string? tag = null)
+        public async Task GetCatAsync([Summary("tag", "A tag to specify what kind of cat you want!"), Autocomplete(typeof(CatTagHandler))] string? tag = null)
         {
             await DeferAsync();
 
@@ -50,41 +50,20 @@ namespace LamaBot.Modules.Cat
         }
     }
 
-    public class CatTagHandler : AutocompleteHandler
+    public class CatTagHandler : CachedAutocompleteHandler
     {
-        private readonly ICatApi _catApi;
-        private readonly IMemoryCache _cache;
+        protected override TimeSpan CacheLifetime => TimeSpan.FromHours(1);
 
-        public CatTagHandler(ICatApi catApi, IMemoryCache cache)
+        private readonly ICatApi _catApi;
+
+        public CatTagHandler(ICatApi catApi, IMemoryCache cache) : base(cache)
         {
             _catApi = catApi ?? throw new ArgumentNullException(nameof(catApi));
-            _cache = cache ?? throw new ArgumentNullException(nameof(cache));
         }
 
-        public override async Task<AutocompletionResult> GenerateSuggestionsAsync(IInteractionContext context, IAutocompleteInteraction autocompleteInteraction, IParameterInfo parameter, IServiceProvider services)
+        protected override async Task<List<string>> GetOptionsAsync(CancellationToken cancellationToken)
         {
-            IEnumerable<string> tags = await GetCachedTagsAsync(CancellationToken.None);
-            tags = tags.Where(t => t.Length >= 1 && t.Length <= 100);
-
-            var search = autocompleteInteraction.Data.Current.Value.ToString() ?? "";
-            if (search.Length > 0)
-                tags = tags.Where(t => t.Contains(search, StringComparison.OrdinalIgnoreCase));
-
-            var suggestions = tags
-                .Take(25)
-                .Select(t => new AutocompleteResult(t, t));
-
-            return AutocompletionResult.FromSuccess(suggestions);
-        }
-
-        private async Task<List<string>> GetCachedTagsAsync(CancellationToken cancellationToken)
-        {
-            return await _cache.GetOrCreateAsync("tags", async (entry) =>
-            {
-                var tags = await _catApi.GetTagsAsync(cancellationToken).ConfigureAwait(false);
-                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(1);
-                return tags;
-            }) ?? [];
+            return await _catApi.GetTagsAsync(cancellationToken).ConfigureAwait(false);
         }
     }
 }
