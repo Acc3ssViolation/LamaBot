@@ -77,7 +77,9 @@ namespace LamaBot.Modules.Cron
                 {
                     // TODO: We should actually make sure this is run in the guild's timezone, but whatever
                     var now = DateTimeOffset.Now;
-                    var timezone = TimeZoneInfo.Local;
+                    if (!TimeZoneInfo.TryFindSystemTimeZoneById("Europe/Amsterdam", out var timezone))
+                        timezone = TimeZoneInfo.Local;
+
                     var scheduleGroups = actions.GroupBy(m => m.Schedule.GetNextOccurrence(now, timezone)).Where(g => g.Key.HasValue).OrderBy(g => g.Key).ToList();
                     var firstGroup = scheduleGroups.FirstOrDefault();
                     if (firstGroup != null)
