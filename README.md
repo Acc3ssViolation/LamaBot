@@ -1,5 +1,7 @@
 # LamaBot 
 
+[![CodeQL](https://github.com/Acc3ssViolation/LamaBot/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/Acc3ssViolation/LamaBot/actions/workflows/github-code-scanning/codeql) [![Test and build containers](https://github.com/Acc3ssViolation/LamaBot/actions/workflows/everything.yml/badge.svg?branch=master)](https://github.com/Acc3ssViolation/LamaBot/actions/workflows/everything.yml)
+
 LamaBot is a Discord bot written in .NET which contains various features I've found useful over the years.
 
 ## Usage with Docker Compose
