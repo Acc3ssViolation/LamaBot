@@ -11,6 +11,7 @@ using LamaBot.Modules.Quotes;
 using LamaBot.Modules.UserCommands;
 using LamaBot.Servers;
 using LamaBot.Web;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -18,7 +19,10 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.OpenApi;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Net.Http;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -76,7 +80,42 @@ namespace LamaBot
                 });
             });
 
-            builder.Services.AddOpenApi();
+            builder.Services.AddOpenApi(options =>
+            {
+                // Workaround for https://github.com/dotnet/aspnetcore/issues/65243
+                options.OpenApiVersion = OpenApiSpecVersion.OpenApi3_0;
+
+                // Add the ApiKey auth schema
+                options.AddDocumentTransformer(static (document, context, _) =>
+                {
+                    document.Components ??= new OpenApiComponents();
+                    document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
+                    document.Components.SecuritySchemes["ApiKey"] = new OpenApiSecurityScheme
+                    {
+                        Description = "Enter your API key",
+                        Type = SecuritySchemeType.ApiKey,
+                        In = ParameterLocation.Header,
+                        Name = "X-API-Key"
+                    };
+
+                    // TODO: Only apply it to operations that need auth
+                    // Apply it as a requirement for all operations
+                    foreach (var operation in document.Paths.Values.SelectMany(path => path.Operations!))
+                    {
+                        operation.Value.Security ??= [];
+                        operation.Value.Security.Add(new OpenApiSecurityRequirement
+                        {
+                            [new OpenApiSecuritySchemeReference("ApiKey", document)] = []
+                        });
+                    }
+
+                    return Task.CompletedTask;
+                });
+            });
+            builder.Services
+                .AddSingleton<IApiKeyRepository, ApiKeyRepository>()
+                .AddAuthentication()
+                .AddScheme<ApiKeyOptions, ApiKeyHandler>("ApiKey", (_) => { });
             builder.Services.AddAuthorization();
 
             builder.Host
@@ -115,9 +154,6 @@ namespace LamaBot
                         .AddSingleton<IDiscordFacade>(sp => sp.GetRequiredService<DiscordService>())
                         .AddSingleton<DiscordCommandService>()
                         .AddSingleton<IHostedService>(sp => sp.GetRequiredService<DiscordCommandService>())
-                        .AddSingleton<IApiKeyRepository, ApiKeyRepository>()
-                        .AddAuthentication()
-                        .AddScheme<ApiKeyOptions, ApiKeyHandler>("ApiKey", (_) => { })
                         ;
                 });
             return builder;
