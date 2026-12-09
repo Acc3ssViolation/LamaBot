@@ -16,6 +16,9 @@ namespace LamaBot.Modules.Quotes
         [RequireRole(WebRoles.QuoteReader)]
         public async Task<IActionResult> GetQuotesAsync([FromServices] IQuoteRepository quoteRepository, [FromServices] IDiscordFacade discord, [FromRoute] ulong guildId, [FromQuery] string key)
         {
+            if (!User.IsAuthorizedForGuild(guildId))
+                return Forbid();
+
             var quotes = await quoteRepository.GetQuotesAsync(guildId, HttpContext.RequestAborted);
 
             var client = discord.Client;

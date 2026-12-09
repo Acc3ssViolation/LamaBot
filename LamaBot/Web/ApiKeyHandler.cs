@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System;
+using System.Globalization;
 using System.Linq;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
@@ -20,11 +21,6 @@ namespace LamaBot.Web
 
         protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
         {
-            if (!(Request.RouteValues.TryGetValue("guildId", out var guildIdObj) &&
-                guildIdObj is string guildIdString &&
-                ulong.TryParse(guildIdString, out var guildId)))
-                return AuthenticateResult.Fail("No guildId in route");
-
             string? key = null;
             if (Request.Query.TryGetValue("key", out var queryKeys))
             {
@@ -36,9 +32,9 @@ namespace LamaBot.Web
             }
 
             if (string.IsNullOrWhiteSpace(key))
-                return AuthenticateResult.Fail("No key provided");
+                return AuthenticateResult.NoResult();
 
-            var apiKeyInfo = await _apiKeyRepository.GetApiKeyInfoAsync(guildId, key, Context.RequestAborted).ConfigureAwait(false);
+            var apiKeyInfo = await _apiKeyRepository.GetApiKeyInfoAsync(key, Context.RequestAborted).ConfigureAwait(false);
             if (apiKeyInfo == null)
                 return AuthenticateResult.Fail("Key invalid");
 
@@ -47,6 +43,7 @@ namespace LamaBot.Web
 
             var claims = apiKeyInfo.Roles.Select(r => new Claim(ClaimTypes.Role, r));
             var identity = new ClaimsIdentity(claims, "ApiKey");
+            identity.AddClaim(new Claim(ClaimTypes.NameIdentifier, apiKeyInfo.GuildId.ToString(CultureInfo.InvariantCulture)));
             var principal = new ClaimsPrincipal(identity);
             return AuthenticateResult.Success(new AuthenticationTicket(principal, Scheme.Name));
         }

@@ -20,6 +20,9 @@ namespace LamaBot.Forum
         [RequireRole(WebRoles.ForumChannelReader)]
         public async Task<IActionResult> GetForumThreadsAsync([FromServices] IDiscordFacade facade, [FromRoute] ulong guildId)
         {
+            if (!User.IsAuthorizedForGuild(guildId))
+                return Forbid();
+
             var discord = facade.Client;
             var guild = discord.GetGuild(guildId);
             if (guild == null)

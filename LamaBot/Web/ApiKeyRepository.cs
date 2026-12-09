@@ -37,19 +37,18 @@ namespace LamaBot.Web
             return dbApiKeys.Select(MapKey).ToList();
         }
 
-        public async Task<ApiKeyInfo?> GetApiKeyInfoAsync(ulong guildId, string apiKey, CancellationToken cancellationToken)
+        public async Task<ApiKeyInfo?> GetApiKeyInfoAsync(string apiKey, CancellationToken cancellationToken)
         {
             using var dbContext = _dbContextFactory();
 
             var dbApiKey = await dbContext.ApiKeys
                 .AsNoTracking()
-                .FirstOrDefaultAsync(k => k.GuildId == guildId && k.Key == apiKey, cancellationToken)
+                .FirstOrDefaultAsync(k => k.Key == apiKey, cancellationToken)
                 .ConfigureAwait(false);
 
             if (dbApiKey == null)
                 return null;
 
-            Debug.Assert(dbApiKey.GuildId == guildId);
             Debug.Assert(dbApiKey.Key == apiKey);
 
             return MapInfo(dbApiKey);
