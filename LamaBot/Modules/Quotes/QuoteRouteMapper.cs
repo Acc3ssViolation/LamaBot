@@ -1,25 +1,34 @@
 ﻿using Discord.WebSocket;
 using LamaBot.Web;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
+using System.Collections.Generic;
+using System.Security.Claims;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace LamaBot.Modules.Quotes
 {
-    [ApiController]
-    [Route("api/v1/quote")]
-    [Authorize]
-    public partial class QuoteApiController : ControllerBase
+    public partial class QuoteRouteMapper : IRouteMapper
     {
-        [HttpGet("{guildId}")]
-        [RequireRole(WebRoles.QuoteReader)]
-        public async Task<IActionResult> GetQuotesAsync([FromServices] IQuoteRepository quoteRepository, [FromServices] IDiscordFacade discord, [FromRoute] ulong guildId, [FromQuery] string key)
+        public void Map(WebApplication app)
         {
-            if (!User.IsAuthorizedForGuild(guildId))
-                return Forbid();
+            var group = app.MapGroup("api/v1/quote").WithTags("Quotes");
 
-            var quotes = await quoteRepository.GetQuotesAsync(guildId, HttpContext.RequestAborted);
+            var readerPolicy = new AuthorizationPolicyBuilder().RequireRole(WebRoles.QuoteReader).Build();
+
+            group.MapGet("/{guildId}", GetQuotesAsync).RequireAuthorization(readerPolicy);
+        }
+
+        private static async Task<Results<Ok<List<Quote>>, ForbidHttpResult>> GetQuotesAsync(ulong guildId, ClaimsPrincipal user, IQuoteRepository repository, IDiscordFacade discord, CancellationToken cancellationToken)
+        {
+            if (!user.IsAuthorizedForGuild(guildId))
+                return TypedResults.Forbid();
+
+            var quotes = await repository.GetQuotesAsync(guildId, cancellationToken);
 
             var client = discord.Client;
             for (var i = 0; i < quotes.Count; i++)
@@ -28,7 +37,7 @@ namespace LamaBot.Modules.Quotes
                 quotes[i] = ResolveReferences(quote, client);
             }
 
-            return new JsonResult(quotes);
+            return TypedResults.Ok(quotes);
         }
 
         private static Quote ResolveReferences(Quote quote, DiscordSocketClient client)

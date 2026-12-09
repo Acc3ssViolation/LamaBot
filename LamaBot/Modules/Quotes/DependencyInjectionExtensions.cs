@@ -1,4 +1,5 @@
 ﻿using LamaBot.Modules.Cron;
+using LamaBot.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -13,7 +14,8 @@ namespace LamaBot.Modules.Quotes
                 .AddSingleton<QuoteReactionHook>()
                 .AddSingleton<ICronActionProvider, QuoteOfTheDayActionProvider>()
                 .AddSingleton<IHostedService>(sp => sp.GetRequiredService<QuoteReactionHook>())
-                .AddSingleton<IReactionHook>(sp => sp.GetRequiredService<QuoteReactionHook>());
+                .AddSingleton<IReactionHook>(sp => sp.GetRequiredService<QuoteReactionHook>())
+                .AddRouteMapper<QuoteRouteMapper>();
         }
     }
 }
