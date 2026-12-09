@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using LamaBot.Web;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LamaBot.Modules.UserCommands
 {
@@ -8,7 +9,8 @@ namespace LamaBot.Modules.UserCommands
         {
             return serviceCollection
                 .AddSingleton<IUserCommandRepository, UserCommandRepository>()
-                .AddSingleton<ITextMessageHandler, UserCommandMessageHandler>();
+                .AddSingleton<ITextMessageHandler, UserCommandMessageHandler>()
+                .AddRouteMapper<UserCommandRouteMapper>();
         }
     }
 }

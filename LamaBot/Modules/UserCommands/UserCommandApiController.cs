@@ -1,71 +1,73 @@
 ﻿using LamaBot.Modules.Audit;
 using LamaBot.Web;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using System;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
+using System.Collections.Generic;
+using System.Security.Claims;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace LamaBot.Modules.UserCommands
 {
-    [ApiController]
-    [Route("api/v1/usercommands")]
-    [Authorize]
-    public partial class UserCommandApiController : ControllerBase
+    public class UserCommandRouteMapper : IRouteMapper
     {
-        private readonly IAuditLog _audit;
-
-        public UserCommandApiController(IAuditLog audit)
+        public void Map(WebApplication app)
         {
-            _audit = audit ?? throw new ArgumentNullException(nameof(audit));
-        }
+            var group = app.MapGroup("api/v1/usercommands");
 
-        [HttpGet("{guildId}")]
-        [RequireRole(WebRoles.UserCommandReader)]
-        public async Task<IActionResult> GetCommandsAsync([FromServices] IUserCommandRepository repository, [FromRoute] ulong guildId, [FromQuery] string key)
-        {
-            if (!User.IsAuthorizedForGuild(guildId))
-                return Forbid();
+            var readerPolicy = new AuthorizationPolicyBuilder().RequireRole(WebRoles.UserCommandReader).Build();
+            var editorPolicy = new AuthorizationPolicyBuilder().RequireRole(WebRoles.UserCommandEditor).Build();
 
-            var userCommands = await repository.GetUserCommandsAsync(guildId, HttpContext.RequestAborted);
-            return new JsonResult(userCommands);
-        }
+            group.MapGet("/{guildId}",
+                async Task<Results<Ok<List<UserCommand>>, ForbidHttpResult>> (ClaimsPrincipal user, IUserCommandRepository repository, CancellationToken cancellationToken, ulong guildId) => 
+                {
+                    if (!user.IsAuthorizedForGuild(guildId))
+                        return TypedResults.Forbid();
 
-        [HttpPost("{guildId}")]
-        [RequireRole(WebRoles.UserCommandEditor)]
-        public async Task<IActionResult> AddCommandAsync([FromServices] IUserCommandRepository repository, [FromRoute] ulong guildId, [FromBody] UserCommand command, [FromQuery] string key)
-        {
-            if (!User.IsAuthorizedForGuild(guildId))
-                return Forbid();
+                    var userCommands = await repository.GetUserCommandsAsync(guildId, cancellationToken);
+                    return TypedResults.Ok(userCommands);
+                })
+                .RequireAuthorization(readerPolicy);
 
-            command = command with { GuildId = guildId, Id = 0 };
-            command = await repository.AddCommandAsync(command, HttpContext.RequestAborted);
-            await _audit.LogAsync(guildId, 0, nameof(LamaBot.Modules.UserCommands), $"Command {command.Id} added via Web API");
-            return new JsonResult(command);
-        }
+            group.MapPost("/{guildId}",
+                async Task<Results<Ok<UserCommand>, ForbidHttpResult>> (ClaimsPrincipal user, IUserCommandRepository repository, IAuditLog audit, CancellationToken cancellationToken, ulong guildId, UserCommand command) =>
+                {
+                    if (!user.IsAuthorizedForGuild(guildId))
+                        return TypedResults.Forbid();
 
-        [HttpPut("{guildId}/{commandId}")]
-        [RequireRole(WebRoles.UserCommandEditor)]
-        public async Task<IActionResult> UpdateCommandAsync([FromServices] IUserCommandRepository repository, [FromRoute] ulong guildId, [FromRoute] ulong commandId, [FromBody] UserCommand command, [FromQuery] string key)
-        {
-            if (!User.IsAuthorizedForGuild(guildId))
-                return Forbid();
+                    command = command with { GuildId = guildId, Id = 0 };
+                    command = await repository.AddCommandAsync(command, cancellationToken);
+                    await audit.LogAsync(guildId, 0, nameof(LamaBot.Modules.UserCommands), $"Command {command.Id} added via Web API");
+                    return TypedResults.Ok(command);
+                })
+                .RequireAuthorization(editorPolicy);
 
-            command = command with { GuildId = guildId, Id = commandId };
-            command = await repository.UpdateCommandAsync(command, HttpContext.RequestAborted);
-            await _audit.LogAsync(guildId, 0, nameof(LamaBot.Modules.UserCommands), $"Command {command.Id} updated via Web API");
-            return new JsonResult(command);
-        }
+            group.MapPut("/{guildId}/{commandId}",
+                async Task<Results<Ok<UserCommand>, ForbidHttpResult>> (ClaimsPrincipal user, IUserCommandRepository repository, IAuditLog audit, CancellationToken cancellationToken, ulong guildId, ulong commandId, UserCommand command) =>
+                {
+                    if (!user.IsAuthorizedForGuild(guildId))
+                        return TypedResults.Forbid();
 
-        [HttpDelete("{guildId}/{commandId}")]
-        [RequireRole(WebRoles.UserCommandEditor)]
-        public async Task<IActionResult> DeleteCommandAsync([FromServices] IUserCommandRepository repository, [FromRoute] ulong guildId, [FromRoute] ulong commandId, [FromQuery] string key)
-        {
-            if (!User.IsAuthorizedForGuild(guildId))
-                return Forbid();
+                    command = command with { GuildId = guildId, Id = commandId };
+                    command = await repository.UpdateCommandAsync(command, cancellationToken);
+                    await audit.LogAsync(guildId, 0, nameof(LamaBot.Modules.UserCommands), $"Command {command.Id} updated via Web API");
+                    return TypedResults.Ok(command);
+                })
+                .RequireAuthorization(editorPolicy);
 
-            await repository.DeleteCommandAsync(guildId, commandId, HttpContext.RequestAborted);
-            await _audit.LogAsync(guildId, 0, nameof(LamaBot.Modules.UserCommands), $"Command {commandId} deleted via Web API");
-            return NoContent();
+            group.MapDelete("/{guildId}/{commandId}",
+                async Task<Results<NoContent, ForbidHttpResult>> (ClaimsPrincipal user, IUserCommandRepository repository, IAuditLog audit, CancellationToken cancellationToken, ulong guildId, ulong commandId) =>
+                {
+                    if (!user.IsAuthorizedForGuild(guildId))
+                        return TypedResults.Forbid();
+
+                    await repository.DeleteCommandAsync(guildId, commandId, cancellationToken);
+                    await audit.LogAsync(guildId, 0, nameof(LamaBot.Modules.UserCommands), $"Command {commandId} deleted via Web API");
+                    return TypedResults.NoContent();
+                })
+                .RequireAuthorization(editorPolicy);
         }
     }
 }

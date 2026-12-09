@@ -1,27 +1,28 @@
 ﻿using Discord.WebSocket;
-using LamaBot.Database;
-using LamaBot.Servers;
-using System.Diagnostics;
-using System.Reflection;
-using LamaBot.Web;
 using LamaBot.Components;
-using LamaBot.Modules.Quotes;
-using LamaBot.Modules.Hangman;
-using LamaBot.Modules.Cron;
-using LamaBot.Modules.CopyCat;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Configuration;
-using System.Net.Http;
-using System.Threading.Tasks;
-using Microsoft.Extensions.Logging;
-using LamaBot.Modules.Ping;
-using LamaBot.Modules.UserCommands;
+using LamaBot.Database;
 using LamaBot.Modules.Audit;
 using LamaBot.Modules.Cat;
+using LamaBot.Modules.CopyCat;
+using LamaBot.Modules.Cron;
+using LamaBot.Modules.Hangman;
+using LamaBot.Modules.Ping;
+using LamaBot.Modules.Quotes;
+using LamaBot.Modules.UserCommands;
+using LamaBot.Servers;
+using LamaBot.Web;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using System.Diagnostics;
+using System.Net.Http;
+using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
 
 [assembly:InternalsVisibleTo("LamaBot.Tests")]
 
@@ -44,18 +45,28 @@ namespace LamaBot
 
             if (app.Environment.IsDevelopment())
             {
-                app.UseSwagger();
-                app.UseSwaggerUI();
+                app.MapOpenApi();
+
+                app.UseSwaggerUI(options =>
+                {
+                    options.SwaggerEndpoint("/openapi/v1.json", "v1");
+                });
             }
 
-            app.MapControllers();
+            app.UseAuthorization();
+
+            var routeMappers = app.Services.GetServices<IRouteMapper>();
+            foreach (var routeMapper in routeMappers)
+                routeMapper.Map(app);
+
+            // app.MapControllers();
             
             await app.RunAsync();
         }
 
         public static WebApplicationBuilder CreateAppBuilder(string[] args)
         {
-            var builder = WebApplication.CreateBuilder(args);
+            var builder = WebApplication.CreateSlimBuilder(args);
 
             builder.WebHost.UseKestrel(k =>
             {
@@ -65,9 +76,8 @@ namespace LamaBot
                 });
             });
 
-            builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen();
-            builder.Services.AddControllers();
+            builder.Services.AddOpenApi();
+            builder.Services.AddAuthorization();
 
             builder.Host
                 .UseSystemd()
