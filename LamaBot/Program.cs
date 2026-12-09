@@ -5,16 +5,15 @@ using LamaBot.Modules.Audit;
 using LamaBot.Modules.Cat;
 using LamaBot.Modules.CopyCat;
 using LamaBot.Modules.Cron;
+using LamaBot.Modules.Forum;
 using LamaBot.Modules.Hangman;
 using LamaBot.Modules.Ping;
 using LamaBot.Modules.Quotes;
 using LamaBot.Modules.UserCommands;
 using LamaBot.Servers;
 using LamaBot.Web;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -28,7 +27,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 
-[assembly:InternalsVisibleTo("LamaBot.Tests")]
+[assembly: InternalsVisibleTo("LamaBot.Tests")]
 
 namespace LamaBot
 {
@@ -63,7 +62,7 @@ namespace LamaBot
             foreach (var routeMapper in routeMappers)
                 routeMapper.Map(app);
 
-            // app.MapControllers();
+            app.MapGet("api/v1/version", () => version);
             
             await app.RunAsync();
         }
@@ -112,6 +111,7 @@ namespace LamaBot
                     return Task.CompletedTask;
                 });
             });
+
             builder.Services
                 .AddSingleton<IApiKeyRepository, ApiKeyRepository>()
                 .AddAuthentication()
@@ -140,6 +140,7 @@ namespace LamaBot
                         .AddCopyCat()
                         .AddPing()
                         .AddCat()
+                        .AddForum()
                         .AddUserCommands()
                         .AddServerSettings()
                         .AddInteractiveComponents()
